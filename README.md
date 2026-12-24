@@ -43,3 +43,4 @@ Deploy ke Vercel: import repository, set dua env var di atas, lalu deploy. HTTPS
 ## Catatan Next.js 16
 
 Next.js 16 menggunakan konvensi `src/proxy.ts` (menggantikan `middleware.ts` yang deprecated). Proteksi seluruh route berjalan di `src/proxy.ts` → `src/lib/supabase/middleware.ts`. Jangan menambahkan `middleware.ts` karena Next.js 16 akan menolaknya saat build/dev.
+# sp-presensi

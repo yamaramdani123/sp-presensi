@@ -1,0 +1,9 @@
+{
+  "name": "Presensi Siswa - SDN Pasawahan 1",
+  "short_name": "Presensi SDNP1",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "description": "Sistem Informasi Presensi Siswa Berbasis Web SDN Pasawahan 1"
+}

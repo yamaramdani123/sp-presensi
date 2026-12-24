@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+/*
+ * Sistem Identitas Visual — SDN Pasawahan 1
+ * Modern · Minimalis · Profesional
+ * Biru utama (#2563EB), kanvas abu-abu sangat muda (#F8FAFC), permukaan putih (#FFFFFF),
+ * tipografi Inter, ikon Lucide, dan warna status presensi yang konsisten.
+ */
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --secondary-foreground: #475569;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+  --primary-foreground: #ffffff;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --teal: #16a34a;
+  --emerald: #16a34a;
+  --amber: #eab308;
+  --rose: #dc2626;
+  --slate: #64748b;
+  --ring: #2563eb;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+  /* Status presensi: aksen (dot/border/grafik) + teks kontras AA pada latar soft */
+  --status-hadir: #16a34a;
+  --status-hadir-text: #15803d;
+  --status-hadir-soft: #dcfce7;
+  --status-hadir-border: #bbf7d0;
+  --status-izin: #eab308;
+  --status-izin-text: #a16207;
+  --status-izin-soft: #fef9c3;
+  --status-izin-border: #fef08a;
+  --status-sakit: #f59e0b;
+  --status-sakit-text: #b45309;
+  --status-sakit-soft: #fef3c7;
+  --status-sakit-border: #fde68a;
+  --status-alpa: #dc2626;
+  --status-alpa-text: #b91c1c;
+  --status-alpa-soft: #fee2e2;
+  --status-alpa-border: #fecaca;
+  --status-nodata: #64748b;
+  --status-nodata-text: #475569;
+  --status-nodata-soft: #f1f5f9;
+  --status-nodata-border: #e2e8f0;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111a2b;
+  --card-foreground: #f1f5f9;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --secondary-foreground: #cbd5e1;
+  --border: #24334a;
+  --input: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(37, 99, 235, 0.16);
+  --primary-border: rgba(96, 165, 250, 0.32);
+  --accent: #3b82f6;
+  --accent-soft: rgba(37, 99, 235, 0.16);
+  --accent-foreground: #93c5fd;
+  --teal: #22c55e;
+  --emerald: #22c55e;
+  --amber: #eab308;
+  --rose: #ef4444;
+  --ring: #3b82f6;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --status-hadir: #4ade80;
+  --status-hadir-text: #86efac;
+  --status-hadir-soft: rgba(22, 163, 74, 0.16);
+  --status-izin: #facc15;
+  --status-izin-text: #fde047;
+  --status-izin-soft: rgba(234, 179, 8, 0.16);
+  --status-sakit: #fbbf24;
+  --status-sakit-text: #fcd34d;
+  --status-sakit-soft: rgba(245, 158, 11, 0.16);
+  --status-alpa: #f87171;
+  --status-alpa-text: #fca5a5;
+  --status-alpa-soft: rgba(220, 38, 38, 0.16);
+  --status-nodata: #94a3b8;
+  --status-nodata-text: #cbd5e1;
+  --status-nodata-soft: #1e293b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-border: var(--primary-border);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-teal-brand: var(--teal);
+  --color-emerald: var(--emerald);
+  --color-amber: var(--amber);
+  --color-rose: var(--rose);
+  --color-slate-status: var(--slate);
+  --color-ring: var(--ring);
+
+  --color-status-hadir: var(--status-hadir);
+  --color-status-hadir-text: var(--status-hadir-text);
+  --color-status-hadir-soft: var(--status-hadir-soft);
+  --color-status-izin: var(--status-izin);
+  --color-status-izin-text: var(--status-izin-text);
+  --color-status-izin-soft: var(--status-izin-soft);
+  --color-status-sakit: var(--status-sakit);
+  --color-status-sakit-text: var(--status-sakit-text);
+  --color-status-sakit-soft: var(--status-sakit-soft);
+  --color-status-alpa: var(--status-alpa);
+  --color-status-alpa-text: var(--status-alpa-text);
+  --color-status-alpa-soft: var(--status-alpa-soft);
+  --color-status-nodata: var(--status-nodata);
+  --color-status-nodata-text: var(--status-nodata-text);
+  --color-status-nodata-soft: var(--status-nodata-soft);
+
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Alias kompatibilitas untuk kelas utilitas yang dipakai komponen existing */
+.school-gradient {
+  background: var(--primary);
+}
+
+.school-gradient-soft {
+  background: var(--primary-soft);
+}
+
+.gold-gradient,
+.sun-gradient {
+  background: var(--primary);
+}
+
+.pattern-dots,
+.pattern-confetti {
+  background-image: none;
+}
+
+.soft-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+.school-crest {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.tile-blue,
+.tile-yellow,
+.tile-mint,
+.tile-coral {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  border: 1px solid var(--primary-border);
+}
+
+.dark .tile-blue,
+.dark .tile-yellow,
+.dark .tile-mint,
+.dark .tile-coral {
+  background: var(--primary-soft);
+  color: var(--primary-foreground);
+}
+
+/* Tabel profesional dengan scroll horizontal terkendali */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.data-table thead th {
+  background: var(--muted);
+  color: var(--secondary-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--secondary-foreground);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+.data-table tbody td:first-child {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Select & field konsisten dengan Input */
+.field-select {
+  height: 38px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.field-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.field-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Cetak kartu & laporan tetap bersih */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}

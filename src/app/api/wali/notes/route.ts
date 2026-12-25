@@ -41,7 +41,10 @@ export async function GET(req: Request) {
     .order("created_at", { ascending: false })
     .limit(30);
 
-  if (error) return bad(error.message, 500);
+  if (error) {
+    console.error("[wali/notes][GET] guardian_notes query error:", error);
+    return bad(error.message, 500);
+  }
   return NextResponse.json({ ok: true, notes: data ?? [] });
 }
 
@@ -93,6 +96,7 @@ export async function POST(req: Request) {
     .single();
 
   if (error) {
+    console.error("[wali/notes][POST] guardian_notes insert error:", error);
     const msg = error.message || "Gagal menyimpan catatan";
     return bad(msg, 400);
   }

@@ -111,14 +111,22 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
     }
     setLoadingNotes(true);
     try {
-      const res = await fetch(`/api/wali/notes?student_id=${encodeURIComponent(sid)}`, { cache: "no-store" });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.ok) {
-        throw new Error(data?.error || "Gagal memuat riwayat catatan");
+      const supabase = (await import("@/lib/supabase/client")).createClient();
+      const { data, error } = await supabase
+        .from("guardian_notes")
+        .select("id, session_date, note_type, message, status, created_at, student_id")
+        .eq("student_id", sid)
+        .order("created_at", { ascending: false })
+        .limit(30);
+
+      if (error) {
+        console.error("[wali/notes] gagal membaca guardian_notes:", error);
+        throw new Error(error.message || "Gagal memuat riwayat catatan");
       }
-      setNotes(Array.isArray(data.notes) ? (data.notes as GuardianNote[]) : []);
+      setNotes((data ?? []) as GuardianNote[]);
     } catch (err) {
       // Keep existing notes visible; show explicit error.
+      console.error("[wali/notes] gagal memuat riwayat guardian_notes:", err);
       toast.error(err instanceof Error ? err.message : "Gagal memuat riwayat catatan");
     } finally {
       setLoadingNotes(false);
@@ -146,6 +154,40 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
   React.useEffect(() => {
     // Load notes for the selected student (including first mount / student change).
     void loadNotes(studentId);
+  }, [studentId, loadNotes]);
+
+  // Realtime: auto-refresh riwayat saat guardian_notes berubah (status update / insert baru).
+  React.useEffect(() => {
+    if (!studentId) return;
+    let cancelled = false;
+    let channel: any = null;
+    (async () => {
+      const supabase = (await import("@/lib/supabase/client")).createClient();
+      if (cancelled) return;
+      channel = supabase
+        .channel(`wali-guardian-notes-${studentId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "guardian_notes", filter: `student_id=eq.${studentId}` },
+          () => { void loadNotes(studentId); }
+        )
+        .subscribe((status: string) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.error("[wali/notes] realtime guardian_notes subscription status:", status);
+          }
+        });
+    })().catch((err) => {
+      console.error("[wali/notes] gagal subscribe realtime guardian_notes:", err);
+    });
+    return () => {
+      cancelled = true;
+      void (async () => {
+        if (channel) {
+          const supabase = (await import("@/lib/supabase/client")).createClient();
+          await supabase.removeChannel(channel);
+        }
+      })();
+    };
   }, [studentId, loadNotes]);
 
   async function sendNote(e: React.FormEvent) {
@@ -178,6 +220,7 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
       }
       toast.success("Catatan izin/sakit berhasil dikirim ke pihak sekolah");
     } catch (err) {
+      console.error("[wali/notes] gagal mengirim catatan guardian_notes:", err);
       toast.error(err instanceof Error ? err.message : "Gagal mengirim catatan");
     } finally {
       setSending(false);

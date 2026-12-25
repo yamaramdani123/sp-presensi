@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AdminNotifications } from "@/components/admin-notifications";
+import { GuardianNotesPending } from "@/components/guardian-notes-pending";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
@@ -202,6 +203,7 @@ export function AppShell({
             {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
           </div>
           <div className="flex items-center gap-2">
+            {(role === "admin" || role === "guru") && <GuardianNotesPending />}
             {role === "admin" && <AdminNotifications />}
             <div className="hidden items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 sm:flex">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-soft text-primary">

@@ -212,7 +212,7 @@ export function AdminNotifications() {
       >
         <Bell className="h-4 w-4" />
         {badgeCount > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-status-alpa px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-card">
+          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-4 text-[#0F172A] ring-2 ring-card">
             {badgeCount > 99 ? "99+" : badgeCount}
           </span>
         )}

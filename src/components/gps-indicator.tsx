@@ -46,9 +46,9 @@ export function GpsIndicator({
         {gps.loading ? (
           <Badge variant="secondary"><Loader2 className="h-3 w-3 animate-spin" /> Mendeteksi lokasi...</Badge>
         ) : within === true ? (
-          <Badge variant="hadir"><ShieldCheck className="h-3 w-3" /> Dalam radius sekolah</Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300"><ShieldCheck className="h-3 w-3" /> Dalam radius sekolah</span>
         ) : within === false ? (
-          <Badge variant="alpa"><AlertTriangle className="h-3 w-3" /> Di luar radius sekolah</Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300"><AlertTriangle className="h-3 w-3" /> Di luar radius sekolah</span>
         ) : (
           <Badge variant="secondary"><AlertTriangle className="h-3 w-3" /> Lokasi belum tersedia</Badge>
         )}

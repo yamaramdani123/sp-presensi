@@ -294,11 +294,11 @@ export function GuruScanClient({
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-slate-900 dark:bg-slate-950">
-                <div id="qr-reader" className="w-full" />
+              <div className="scanner-frame relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#05080F]">
+                <div id="qr-reader" className="relative z-[1] w-full" />
                 {!cameraActive && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-200">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-white border border-white/20">
+                  <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-200">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/30">
                       <ScanLine className="h-7 w-7" />
                     </div>
                     <p className="text-sm font-medium">Arahkan kamera ke kartu siswa</p>
@@ -332,9 +332,9 @@ export function GuruScanClient({
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
                     disabled={isLibur || submitting}
-                    className="font-mono"
+                    className="font-mono bg-[#162033] border-white/10 text-foreground placeholder:text-muted-foreground"
                   />
-                  <Button type="submit" disabled={isLibur || submitting || !manualCode.trim()}>
+                  <Button type="submit" disabled={isLibur || submitting || !manualCode.trim()} className="bg-[#2563EB] hover:bg-[#1d4ed8] text-white">
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
                     Catat
                   </Button>
@@ -385,8 +385,7 @@ export function GuruScanClient({
                 </p>
               )}
               <Button
-                className="w-full"
-                variant="emerald"
+                className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white border-0"
                 onClick={selfCheckIn}
                 disabled={isLibur || submitting || gps.latitude === null}
               >

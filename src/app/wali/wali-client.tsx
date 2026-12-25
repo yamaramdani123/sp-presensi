@@ -37,7 +37,7 @@ type GuardianNote = {
   session_date: string;
   note_type: "IZIN" | "SAKIT" | "INFO";
   message: string;
-  status: "PENDING" | "DIBACA" | "DITINDAK";
+  status: "PENDING" | "DIBACA" | "DITINDAK" | "APPROVED" | "REJECTED";
   created_at: string;
   student_id: string;
 };
@@ -64,15 +64,17 @@ function noteTypeLabel(v: GuardianNote["note_type"]) {
 }
 
 function noteStatusLabel(v: GuardianNote["status"]) {
-  if (v === "DITINDAK") return "Sudah ditindaklanjuti";
+  if (v === "DITINDAK" || v === "APPROVED") return "Disetujui / Ditindaklanjuti";
+  if (v === "REJECTED") return "Ditolak";
   if (v === "DIBACA") return "Sudah dibaca";
-  return "Menunggu verifikasi";
+  return "Menunggu verifikasi (PENDING)";
 }
 
 function noteStatusClass(v: GuardianNote["status"]) {
-  if (v === "DITINDAK") return "bg-status-hadir-soft text-status-hadir-text border-status-hadir/30";
-  if (v === "DIBACA") return "bg-primary-soft text-primary border-primary/20";
-  return "bg-status-izin-soft text-status-izin-text border-status-izin/30";
+  if (v === "DITINDAK" || v === "APPROVED") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+  if (v === "REJECTED") return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+  if (v === "DIBACA") return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+  return "bg-amber-500/15 text-amber-300 border-amber-500/30"; // PENDING
 }
 
 function noteTypeClass(v: GuardianNote["note_type"]) {
@@ -234,21 +236,21 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
   return (
     <AppShell role={role} title="Dashboard Wali Murid" subtitle={`Halo, ${userName?.trim() || userEmail?.trim() || "Wali Murid"} · Pantau kehadiran anak`} activePath="/wali" userName={userName} userEmail={userEmail}>
       <div className="space-y-5">
-        <div className="rounded-xl bg-primary p-5 text-white soft-shadow sm:p-6">
+        <div className="rounded-xl border border-white/10 bg-gradient-to-r from-[#1E3A8A]/70 via-[#0F172A] to-[#0F172A] p-5 text-white soft-shadow sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">
+              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold ring-1 ring-white/10">
                 PORTAL ORANG TUA &amp; WALI MURID
               </span>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">Halo, {userName}</h2>
-              <p className="mt-1 text-xs text-white/80">
+              <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">Halo, {userName?.trim() || userEmail?.trim() || "Wali Murid"}</h2>
+              <p className="mt-1 text-xs text-slate-300">
                 Pantau kehadiran sekolah dan kirim keterangan izin/sakit dengan mudah.
               </p>
               {selected && (
-                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium">
-                  <GraduationCap className="h-4 w-4" />
+                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10">
+                  <GraduationCap className="h-4 w-4 text-sky-300" />
                   <span>{selected.full_name}</span>
-                  <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="rounded-md bg-primary/25 px-2 py-0.5 text-[11px] font-semibold text-sky-200 ring-1 ring-primary/30">
                     Kelas {selected.classes?.name ?? "-"}
                   </span>
                 </div>
@@ -257,12 +259,12 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
 
             {kids.length > 0 && (
               <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <Label htmlFor="student-select" className="mb-1.5 block text-white/85">Pilih Anak</Label>
+                <Label htmlFor="student-select" className="mb-1.5 block text-slate-200">Pilih Anak</Label>
                 <select
                   id="student-select"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/25 bg-white/15 px-3 text-[13px] font-medium text-white outline-none focus:border-white [&>option]:text-foreground"
+                  className="h-10 w-full rounded-lg border border-white/15 bg-[#162033] px-3 text-[13px] font-medium text-white outline-none focus:border-primary"
                 >
                   {kids.map((k) => (
                     <option key={k.id} value={k.id}>{k.full_name} · Kelas {k.classes?.name ?? "-"}</option>
@@ -305,15 +307,15 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
                         const active = noteType === value;
                         const tone = value === "IZIN"
                           ? active
-                            ? "border-status-izin bg-status-izin-soft text-status-izin-text"
-                            : "border-border bg-card text-secondary-foreground hover:bg-status-izin-soft"
+                            ? "border-amber-400/40 bg-amber-500/15 text-amber-300"
+                            : "border-white/10 bg-[#162033] text-slate-300 hover:bg-amber-500/10 hover:text-amber-200"
                           : value === "SAKIT"
                             ? active
-                              ? "border-status-sakit bg-status-sakit-soft text-status-sakit-text"
-                              : "border-border bg-card text-secondary-foreground hover:bg-status-sakit-soft"
+                              ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+                              : "border-white/10 bg-[#162033] text-slate-300 hover:bg-rose-500/10 hover:text-rose-200"
                             : active
-                              ? "border-primary bg-primary-soft text-primary"
-                              : "border-border bg-card text-secondary-foreground hover:bg-primary-soft";
+                              ? "border-sky-400/40 bg-sky-500/15 text-sky-300"
+                              : "border-white/10 bg-[#162033] text-slate-300 hover:bg-sky-500/10 hover:text-sky-200";
                         return (
                           <button
                             key={value}

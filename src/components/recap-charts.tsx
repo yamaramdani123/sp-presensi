@@ -16,11 +16,11 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 const STATUS_META = [
-  { key: "HADIR", label: "Hadir", color: "#16a34a" },
-  { key: "SAKIT", label: "Sakit", color: "#f59e0b" },
-  { key: "IZIN", label: "Izin", color: "#eab308" },
-  { key: "PERLU_VERIFIKASI", label: "Belum Ada Data", color: "#64748b" },
-  { key: "ALPA", label: "Alpa", color: "#dc2626" },
+  { key: "HADIR", label: "Hadir", color: "#10B981" },
+  { key: "SAKIT", label: "Sakit", color: "#FB7185" },
+  { key: "IZIN", label: "Izin", color: "#F59E0B" },
+  { key: "PERLU_VERIFIKASI", label: "Belum Ada Data", color: "#64748B" },
+  { key: "ALPA", label: "Alfa", color: "#EF4444" },
 ] as const;
 
 export type RecapTotals = {
@@ -148,11 +148,11 @@ export function RecapCharts({
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="HADIR" stackId="a" fill="#16a34a" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="SAKIT" stackId="a" fill="#f59e0b" />
-                  <Bar dataKey="IZIN" stackId="a" fill="#eab308" />
-                  <Bar dataKey="PERLU_VERIFIKASI" stackId="a" fill="#64748b" />
-                  <Bar dataKey="ALPA" stackId="a" fill="#dc2626" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="HADIR" stackId="a" fill="#10B981" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="SAKIT" stackId="a" fill="#FB7185" />
+                  <Bar dataKey="IZIN" stackId="a" fill="#F59E0B" />
+                  <Bar dataKey="PERLU_VERIFIKASI" stackId="a" fill="#64748B" />
+                  <Bar dataKey="ALPA" stackId="a" fill="#EF4444" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

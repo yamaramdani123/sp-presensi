@@ -19,7 +19,7 @@ export function StatCard({
     default: "text-foreground",
     primary: "text-primary",
     hadir: "text-status-hadir-text",
-    izin: "text-status-sakit-text",
+    izin: "text-status-izin-text",
     alpa: "text-status-alpa-text",
     nodata: "text-status-nodata-text",
   };

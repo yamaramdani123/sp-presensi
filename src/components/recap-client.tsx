@@ -176,9 +176,9 @@ export function RecapClient({
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total Catatan" value={data?.totals.total ?? 0} icon={ClipboardCheck} />
+        <StatCard label="Total Catatan" value={data?.totals.total ?? 0} icon={ClipboardCheck} tone="primary" />
         <StatCard label="Hadir" value={data?.totals.hadir ?? 0} icon={CheckCircle2} tone="hadir" />
-        <StatCard label="Belum Ada Data" value={data?.totals.perlu_verifikasi ?? 0} icon={AlertTriangle} tone="nodata" />
+        <StatCard label="Belum Ada Data" value={data?.totals.perlu_verifikasi ?? 0} icon={AlertTriangle} tone="izin" />
         <StatCard label="Tingkat Kehadiran" value={`${data?.hadir_pct ?? 0}%`} icon={Percent} tone="primary" />
       </div>
 

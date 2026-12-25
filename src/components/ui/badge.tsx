@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-5 whitespace-nowrap",
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium leading-5 whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground",
-        secondary: "bg-muted text-secondary-foreground",
-        outline: "border border-border bg-card text-secondary-foreground",
-        hadir: "bg-status-hadir-soft text-status-hadir-text",
-        izin: "bg-status-izin-soft text-status-izin-text",
-        sakit: "bg-status-sakit-soft text-status-sakit-text",
-        alpa: "bg-status-alpa-soft text-status-alpa-text",
-        verifikasi: "bg-status-nodata-soft text-status-nodata-text",
-        libur: "bg-status-nodata-soft text-status-nodata-text",
+        default: "border-primary/30 bg-primary-soft text-primary-foreground",
+        secondary: "border-white/[0.08] bg-muted text-secondary-foreground",
+        outline: "border-white/[0.08] bg-transparent text-secondary-foreground",
+        hadir: "border-status-hadir-border bg-status-hadir-soft text-status-hadir-text",
+        izin: "border-status-izin-border bg-status-izin-soft text-status-izin-text",
+        sakit: "border-status-sakit-border bg-status-sakit-soft text-status-sakit-text",
+        alpa: "border-status-alpa-border bg-status-alpa-soft text-status-alpa-text",
+        verifikasi: "border-status-nodata-border bg-status-nodata-soft text-status-nodata-text",
+        libur: "border-status-nodata-border bg-status-nodata-soft text-status-nodata-text",
       },
     },
     defaultVariants: {

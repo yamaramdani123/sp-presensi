@@ -236,35 +236,36 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
   return (
     <AppShell role={role} title="Dashboard Wali Murid" subtitle={`Halo, ${userName?.trim() || userEmail?.trim() || "Wali Murid"} · Pantau kehadiran anak`} activePath="/wali" userName={userName} userEmail={userEmail}>
       <div className="space-y-5">
-        <div className="rounded-xl border border-white/10 bg-gradient-to-r from-[#1E3A8A]/70 via-[#0F172A] to-[#0F172A] p-5 text-white soft-shadow sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-5">
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.10] border-t-white/[0.15] bg-gradient-to-br from-indigo-500/20 via-[#0B1020]/70 to-[#0B1020]/70 p-5 backdrop-blur-xl shadow-[0_10px_40px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-6">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_10%_0%,rgba(99,102,241,0.20),transparent_55%),radial-gradient(ellipse_40%_50%_at_90%_100%,rgba(6,182,212,0.10),transparent_60%)]" />
+          <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold ring-1 ring-white/10">
-                PORTAL ORANG TUA &amp; WALI MURID
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-slate-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Portal wali murid
               </span>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">Halo, {userName?.trim() || userEmail?.trim() || "Wali Murid"}</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Pantau kehadiran sekolah dan kirim keterangan izin/sakit dengan mudah.
+              <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">Halo, {userName?.trim() || userEmail?.trim() || "Wali Murid"}</h2>
+              <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+                Pantau kehadiran anak dan kirim keterangan izin atau sakit langsung ke sekolah.
               </p>
               {selected && (
-                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10">
-                  <GraduationCap className="h-4 w-4 text-sky-300" />
-                  <span>{selected.full_name}</span>
-                  <span className="rounded-md bg-primary/25 px-2 py-0.5 text-[11px] font-semibold text-sky-200 ring-1 ring-primary/30">
-                    Kelas {selected.classes?.name ?? "-"}
-                  </span>
+                <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[12px] text-slate-200">
+                  <GraduationCap className="h-4 w-4 text-blue-400" />
+                  <span className="font-medium text-foreground">{selected.full_name}</span>
+                  <span className="text-slate-600">·</span>
+                  <span className="tabular-nums text-muted-foreground">Kelas {selected.classes?.name ?? "-"}</span>
                 </div>
               )}
             </div>
 
             {kids.length > 0 && (
-              <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <Label htmlFor="student-select" className="mb-1.5 block text-slate-200">Pilih Anak</Label>
+              <div className="w-full sm:w-auto sm:min-w-[260px]">
+                <Label htmlFor="student-select" className="mb-1.5 block">Pilih anak</Label>
                 <select
                   id="student-select"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/15 bg-[#162033] px-3 text-[13px] font-medium text-white outline-none focus:border-primary"
+                  className="field-select h-10"
                 >
                   {kids.map((k) => (
                     <option key={k.id} value={k.id}>{k.full_name} · Kelas {k.classes?.name ?? "-"}</option>
@@ -282,11 +283,11 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
           />
         ) : (
           <>
-            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <StatCard label="Tingkat Kehadiran" value={`${pct}%`} icon={Percent} tone="primary" />
-              <StatCard label="Hadir" value={recap?.totals.hadir ?? 0} icon={CheckCircle2} tone="hadir" />
-              <StatCard label="Izin / Sakit" value={(recap?.totals.izin ?? 0) + (recap?.totals.sakit ?? 0)} icon={CalendarCheck2} tone="izin" />
-              <StatCard label="Alpa / Belum Ada Data" value={(recap?.totals.alpa ?? 0) + (recap?.totals.perlu_verifikasi ?? 0)} icon={AlertTriangle} tone="alpa" />
+            <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+              <StatCard label="Tingkat kehadiran" value={`${pct}%`} icon={Percent} tone="primary" hint="Bulan ini" />
+              <StatCard label="Hadir" value={recap?.totals.hadir ?? 0} icon={CheckCircle2} tone="hadir" hint="Hari tercatat" />
+              <StatCard label="Izin / sakit" value={(recap?.totals.izin ?? 0) + (recap?.totals.sakit ?? 0)} icon={CalendarCheck2} tone="izin" hint="Total keterangan" />
+              <StatCard label="Alpa / belum ada" value={(recap?.totals.alpa ?? 0) + (recap?.totals.perlu_verifikasi ?? 0)} icon={AlertTriangle} tone="alpa" hint="Perlu perhatian" />
             </section>
             {recapError && (
               <p className="rounded-lg border border-status-alpa/30 bg-status-alpa-soft px-3 py-2 text-xs text-status-alpa-text">
@@ -307,22 +308,22 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
                         const active = noteType === value;
                         const tone = value === "IZIN"
                           ? active
-                            ? "border-amber-400/40 bg-amber-500/15 text-amber-300"
-                            : "border-white/10 bg-[#162033] text-slate-300 hover:bg-amber-500/10 hover:text-amber-200"
+                            ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                            : "border-white/[0.08] bg-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
                           : value === "SAKIT"
                             ? active
-                              ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                              : "border-white/10 bg-[#162033] text-slate-300 hover:bg-rose-500/10 hover:text-rose-200"
+                              ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                              : "border-white/[0.08] bg-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
                             : active
-                              ? "border-sky-400/40 bg-sky-500/15 text-sky-300"
-                              : "border-white/10 bg-[#162033] text-slate-300 hover:bg-sky-500/10 hover:text-sky-200";
+                              ? "border-cyan-400/30 bg-cyan-500/10 text-cyan-300"
+                              : "border-white/[0.08] bg-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200";
                         return (
                           <button
                             key={value}
                             type="button"
                             onClick={() => setNoteType(value)}
                             aria-pressed={active}
-                            className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-xs font-semibold transition-colors ${tone}`}
+                            className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-[12px] font-medium transition-colors ${tone}`}
                           >
                             <Icon className="h-3.5 w-3.5" /> {label}
                           </button>
@@ -348,12 +349,12 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
                   <CardDescription>Kehadiran {selected?.full_name ?? "anak"} · {recap?.totals.total ?? 0} hari tercatat</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="mb-4 flex items-center justify-between rounded-lg border border-primary-border bg-primary-soft px-4 py-3">
+                  <div className="mb-4 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0A0E14] px-4 py-4">
                     <div>
-                      <p className="text-xs font-medium text-secondary-foreground">Tingkat Kehadiran</p>
-                      <p className="text-3xl font-semibold tracking-tight text-status-hadir-text tabular-nums">{pct}%</p>
+                      <p className="text-[12px] font-medium text-muted-foreground">Tingkat kehadiran</p>
+                      <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground tabular-nums">{pct}%</p>
                     </div>
-                    <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground tabular-nums">
+                    <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-secondary-foreground tabular-nums">
                       {recap?.totals.total ?? 0} hari tercatat
                     </span>
                   </div>
@@ -365,9 +366,9 @@ export function WaliClient({ role, userName, userEmail, kids, recent, initialNot
                       ["Belum Ada", recap?.totals.perlu_verifikasi ?? 0, "text-status-nodata-text"],
                       ["Alpa", recap?.totals.alpa ?? 0, "text-status-alpa-text"],
                     ].map(([label, value, tone]) => (
-                      <div key={String(label)} className="rounded-lg border border-border bg-muted/40 px-1 py-2.5">
+                      <div key={String(label)} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-1 py-2.5">
                         <p className={`text-lg font-semibold tabular-nums ${tone}`}>{value}</p>
-                        <p className="text-[10px] font-medium text-muted-foreground">{label}</p>
+                        <p className="mt-0.5 text-[10px] font-medium text-muted-foreground">{label}</p>
                       </div>
                     ))}
                   </div>

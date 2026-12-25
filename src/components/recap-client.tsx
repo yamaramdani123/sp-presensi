@@ -130,56 +130,60 @@ export function RecapClient({
   return (
     <div className="space-y-5">
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-3 pt-5">
-          <div className="w-32">
-            <Label className="mb-1.5 block">Periode</Label>
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value as typeof period)}
-              className="field-select"
-            >
-              <option value="daily">Harian</option>
-              <option value="weekly">Mingguan</option>
-              <option value="monthly">Bulanan</option>
-              <option value="yearly">Tahunan</option>
-            </select>
-          </div>
-          <div>
-            <Label className="mb-1.5 block" htmlFor="recap-date">Tanggal acuan</Label>
-            <Input id="recap-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-[168px]" />
-          </div>
-          <div className="min-w-[190px] flex-1">
-            <Label className="mb-1.5 block" htmlFor="recap-class">Kelas</Label>
-            <select
-              id="recap-class"
-              value={classId}
-              onChange={(e) => setClassId(e.target.value)}
-              className="field-select"
-            >
-              <option value="">Semua kelas (yang berhak)</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>Kelas {c.name}</option>
-              ))}
-            </select>
-          </div>
-          {canExport && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={exportCsv} disabled={!data}>
-                <Download className="h-4 w-4" /> Ekspor CSV
-              </Button>
-              <Button variant="outline" onClick={() => window.print()}>
-                <Printer className="h-4 w-4" /> Cetak
-              </Button>
+        <CardContent className="pt-5">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+            <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-[160px_180px_minmax(220px,1fr)]">
+              <div>
+                <Label className="mb-1.5 block">Periode</Label>
+                <select
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value as typeof period)}
+                  className="field-select"
+                >
+                  <option value="daily">Harian</option>
+                  <option value="weekly">Mingguan</option>
+                  <option value="monthly">Bulanan</option>
+                  <option value="yearly">Tahunan</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block" htmlFor="recap-date">Tanggal acuan</Label>
+                <Input id="recap-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full tabular-nums" />
+              </div>
+              <div className="sm:col-span-2 xl:col-span-1">
+                <Label className="mb-1.5 block" htmlFor="recap-class">Kelas</Label>
+                <select
+                  id="recap-class"
+                  value={classId}
+                  onChange={(e) => setClassId(e.target.value)}
+                  className="field-select"
+                >
+                  <option value="">Semua kelas (yang berhak)</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>Kelas {c.name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-          )}
+            {canExport && (
+              <div className="flex flex-wrap gap-2 xl:justify-end">
+                <Button variant="outline" onClick={exportCsv} disabled={!data}>
+                  <Download className="h-4 w-4" /> Ekspor CSV
+                </Button>
+                <Button variant="outline" onClick={() => window.print()}>
+                  <Printer className="h-4 w-4" /> Cetak
+                </Button>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total Catatan" value={data?.totals.total ?? 0} icon={ClipboardCheck} tone="primary" />
-        <StatCard label="Hadir" value={data?.totals.hadir ?? 0} icon={CheckCircle2} tone="hadir" />
-        <StatCard label="Belum Ada Data" value={data?.totals.perlu_verifikasi ?? 0} icon={AlertTriangle} tone="izin" />
-        <StatCard label="Tingkat Kehadiran" value={`${data?.hadir_pct ?? 0}%`} icon={Percent} tone="primary" />
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard label="Total catatan" value={data?.totals.total ?? 0} icon={ClipboardCheck} tone="primary" hint="Periode terpilih" />
+        <StatCard label="Hadir" value={data?.totals.hadir ?? 0} icon={CheckCircle2} tone="hadir" hint="Tercatat hadir" />
+        <StatCard label="Belum ada data" value={data?.totals.perlu_verifikasi ?? 0} icon={AlertTriangle} tone="nodata" hint="Perlu verifikasi" />
+        <StatCard label="Tingkat kehadiran" value={`${data?.hadir_pct ?? 0}%`} icon={Percent} tone="primary" hint="Dari total catatan" />
       </div>
 
       {loading ? (

@@ -81,13 +81,13 @@ export function GuardianNotesPending() {
       <button
         type="button"
         onClick={() => { setOpen((v) => !v); if (!open) void refresh(true); }}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0B1020]/80 backdrop-blur-xl text-[#94A3B8] transition-colors hover:bg-white/[0.06] hover:text-foreground"
         aria-label="Catatan izin/sakit wali pending"
         title="Catatan wali pending"
       >
         <BellRing className="h-4 w-4" />
         {count > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-status-izin px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-card">
+          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-4 text-[#05070B] ring-2 ring-[#0C1017]">
             {count > 99 ? "99+" : count}
           </span>
         )}
@@ -96,7 +96,7 @@ export function GuardianNotesPending() {
       {open && (
         <>
           <button type="button" className="fixed inset-0 z-30 cursor-default" aria-label="Tutup" onClick={() => setOpen(false)} />
-          <div className="soft-shadow absolute right-0 z-40 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3">
+          <div className="absolute right-0 z-40 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-white/[0.08] bg-[#0B1020]/80 backdrop-blur-xl p-3 shadow-2xl shadow-black/40">
             <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2.5">
               <div>
                 <p className="text-sm font-semibold">Catatan Wali (Pending)</p>

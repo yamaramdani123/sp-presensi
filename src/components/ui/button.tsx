@@ -4,17 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[13px] font-medium tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/30 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        secondary: "bg-muted text-foreground hover:bg-muted/80",
-        outline: "border border-border bg-card text-secondary-foreground hover:bg-muted hover:text-foreground",
-        ghost: "text-secondary-foreground hover:bg-muted hover:text-foreground",
-        destructive: "bg-status-alpa-soft text-status-alpa-text hover:bg-status-alpa-text hover:text-white",
-        emerald: "bg-status-hadir-soft text-status-hadir-text hover:bg-status-hadir-text hover:text-white",
-        amber: "bg-status-izin-soft text-status-izin-text hover:bg-status-sakit-text hover:text-white",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover shadow-[0_8px_20px_-10px_rgba(59,130,246,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]",
+        secondary: "bg-white/[0.05] text-foreground hover:bg-white/[0.08] border border-white/[0.08]",
+        outline: "border border-white/[0.10] bg-white/[0.02] text-secondary-foreground hover:bg-white/[0.06] hover:text-foreground backdrop-blur-sm",
+        ghost: "text-secondary-foreground hover:bg-white/[0.05] hover:text-foreground",
+        destructive: "border border-status-alpa-border bg-status-alpa-soft text-status-alpa-text hover:bg-status-alpa/20",
+        emerald: "border border-emerald-400/25 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/18 shadow-[0_0_0_1px_rgba(16,185,129,0.05)]",
+        amber: "border border-amber-400/25 bg-amber-500/12 text-amber-300 hover:bg-amber-500/18",
       },
       size: {
         default: "h-9 px-4 py-2",

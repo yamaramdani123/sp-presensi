@@ -17,10 +17,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 
 const STATUS_META = [
   { key: "HADIR", label: "Hadir", color: "#10B981" },
-  { key: "SAKIT", label: "Sakit", color: "#FB7185" },
   { key: "IZIN", label: "Izin", color: "#F59E0B" },
+  { key: "SAKIT", label: "Sakit", color: "#F43F5E" },
   { key: "PERLU_VERIFIKASI", label: "Belum Ada Data", color: "#64748B" },
-  { key: "ALPA", label: "Alfa", color: "#EF4444" },
+  { key: "ALPA", label: "Alfa", color: "#8B5CF6" },
 ] as const;
 
 export type RecapTotals = {
@@ -73,14 +73,14 @@ export function RecapCharts({
     : trend.map((t) => ({ ...t, label: t.date.slice(8) }));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
-      <Card className="lg:col-span-2">
-        <CardHeader>
+    <div className="grid gap-4 xl:grid-cols-5">
+      <Card className="xl:col-span-2">
+        <CardHeader className="pb-2">
           <CardTitle>{title}</CardTitle>
-          <CardDescription>Distribusi status presensi periode terpilih</CardDescription>
+          <CardDescription>Distribusi status periode terpilih</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="relative h-56">
+          <div className="relative h-[240px] min-h-[240px]">
             {donut.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 Belum ada data
@@ -93,35 +93,40 @@ export function RecapCharts({
                       data={donut}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius={62}
-                      outerRadius={88}
+                      innerRadius={64}
+                      outerRadius={90}
                       paddingAngle={3}
-                      stroke="none"
+                      stroke="rgba(255,255,255,0.04)"
+                      strokeWidth={1}
                     >
                       {donut.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip
+                      contentStyle={{ background: "rgba(11,16,32,0.92)", border: "1px solid rgba(255,255,255,0.10)", borderRadius: 10, color: "#F8FAFC", backdropFilter: "blur(12px)" }}
+                      itemStyle={{ color: "#E2E8F0", fontSize: 12 }}
+                      labelStyle={{ color: "#94A3B8", fontSize: 12 }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-semibold text-status-hadir-text">{pct}%</span>
-                  <span className="text-xs text-muted-foreground">Tingkat Hadir</span>
+                  <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{pct}%</span>
+                  <span className="mt-1 text-[11px] text-muted-foreground">Tingkat hadir</span>
                 </div>
               </>
             )}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
             {STATUS_META.map((s) => {
               const value = valueFor(s.key);
               return (
-                <div key={s.key} className="flex items-center justify-between rounded-lg bg-muted/50 px-2.5 py-1.5">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+                <div key={s.key} className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
+                  <span className="flex items-center gap-2 text-muted-foreground">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                     {s.label}
                   </span>
-                  <span className="font-semibold">{value}</span>
+                  <span className="font-medium tabular-nums text-foreground">{value}</span>
                 </div>
               );
             })}
@@ -129,30 +134,35 @@ export function RecapCharts({
         </CardContent>
       </Card>
 
-      <Card className="lg:col-span-3">
-        <CardHeader>
-          <CardTitle>Tren Kehadiran</CardTitle>
+      <Card className="xl:col-span-3">
+        <CardHeader className="pb-2">
+          <CardTitle>Tren kehadiran</CardTitle>
           <CardDescription>Jumlah catatan per hari pada periode terpilih</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-72">
+          <div className="h-[320px] min-h-[320px]">
             {barData.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 Belum ada data
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                  <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                <BarChart data={barData} margin={{ top: 10, right: 8, left: -12, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.06)" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                    contentStyle={{ background: "rgba(11,16,32,0.92)", border: "1px solid rgba(255,255,255,0.10)", borderRadius: 10, color: "#F8FAFC", backdropFilter: "blur(12px)" }}
+                    itemStyle={{ color: "#E2E8F0", fontSize: 12 }}
+                    labelStyle={{ color: "#94A3B8", fontSize: 12 }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11, color: '#94A3B8' }} />
                   <Bar dataKey="HADIR" stackId="a" fill="#10B981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="SAKIT" stackId="a" fill="#FB7185" />
                   <Bar dataKey="IZIN" stackId="a" fill="#F59E0B" />
+                  <Bar dataKey="SAKIT" stackId="a" fill="#F43F5E" />
                   <Bar dataKey="PERLU_VERIFIKASI" stackId="a" fill="#64748B" />
-                  <Bar dataKey="ALPA" stackId="a" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="ALPA" stackId="a" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

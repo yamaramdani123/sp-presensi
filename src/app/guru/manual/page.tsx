@@ -59,7 +59,7 @@ export default async function GuruManualPage() {
       settings={(settings as SchoolSettings | null) ?? {
         id: 1,
         school_name: "SDN Pasawahan 1",
-        school_address: "Jl. Sayati Hilir No. 111, Kec. Margahayu, Kab. Bandung",
+        school_address: "Jl. Sayati Hilir No. 111, Desa Sayati, Kec. Margahayu, Kabupaten Bandung, Jawa Barat 40226",
         latitude: -6.9719,
         longitude: 107.5791,
         radius_meters: 100,

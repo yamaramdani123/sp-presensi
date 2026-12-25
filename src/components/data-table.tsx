@@ -62,7 +62,7 @@ export function DataTable<T extends object>({
   const end = Math.min(current * pageSize, filtered.length);
 
   return (
-    <div className={cn("rounded-xl border border-border bg-card soft-shadow", className)}>
+    <div className={cn("rounded-xl border border-white/[0.08] bg-card", className)}>
       {(searchKeys || filters || toolbar) && (
         <div className="flex flex-wrap items-center gap-2.5 border-b border-border p-4">
           {searchKeys && (

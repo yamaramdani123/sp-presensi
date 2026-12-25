@@ -33,33 +33,29 @@ export default async function LoginPage({
 
   return (
     <AuthShell
-      heading="Selamat datang kembali"
-      description="Masuk menggunakan email dan kata sandi yang terdaftar di sekolah."
+      heading="Selamat Datang Kembali"
+      description="Masuk ke akun Anda untuk mengakses SP-Presensi SDN Pasawahan 1."
       footer={
         <>
           Belum punya akun wali murid?{" "}
-          <Link href="/register" className="font-semibold text-primary hover:underline">
+          <Link href="/register" className="font-medium text-blue-400 transition-colors hover:text-blue-300">
             Daftar di sini
           </Link>
         </>
       }
     >
       {errorMsg && (
-        <div className="mb-4 rounded-lg border border-status-alpa/30 bg-status-alpa-soft px-3.5 py-2.5 text-xs font-medium text-status-alpa-text">
+        <div className="mb-5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-3 text-[13px] text-rose-200">
           {errorMsg}
         </div>
       )}
       {configured ? (
         <LoginForm nextPath={sp.next} />
       ) : (
-        <div className="rounded-lg border border-status-sakit/30 bg-status-sakit-soft p-3 text-xs text-status-sakit-text">
+        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3.5 text-[13px] text-amber-200">
           Salin <code>.env.example</code> ke <code>.env.local</code>, isi URL &amp; Anon Key Supabase, lalu jalankan ulang <code>npm run dev</code>.
         </div>
       )}
-      <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
-        <span className="h-1 w-1 rounded-full bg-primary" />
-        Akses khusus: Admin · Guru · Wali Murid
-      </div>
     </AuthShell>
   );
 }

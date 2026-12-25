@@ -247,26 +247,26 @@ export function GuruScanClient({
   }
 
   return (
-    <AppShell role={role} title="Dashboard Guru" subtitle={`Halo, ${userName}${className ? ` · Kelas ${className}` : ""} · Scan QR & presensi kelas`} activePath="/guru/scan" userName={userName} userEmail={userEmail}>
-      <div className="space-y-5">
+    <AppShell role={role} title="Scan presensi" subtitle={`Halo, ${userName}${className ? ` · Kelas ${className}` : ""}`} activePath="/guru/scan" userName={userName} userEmail={userEmail}>
+      <div className="space-y-6">
       {summary && (
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Hadir Hari Ini" value={summary.hadir} icon={CalendarCheck2} tone="hadir" />
-          <StatCard label="Izin / Sakit" value={summary.izinSakit} icon={Users} tone="izin" />
+        <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <StatCard label="Hadir hari ini" value={summary.hadir} icon={CalendarCheck2} tone="hadir" />
+          <StatCard label="Izin / sakit" value={summary.izinSakit} icon={Users} tone="izin" />
           <StatCard label="Alpa" value={summary.alpa} icon={AlertTriangle} tone="alpa" />
-          <StatCard label="Belum Ada Data" value={summary.perluVerifikasi} icon={Clock3} tone="nodata" />
+          <StatCard label="Belum ada data" value={summary.perluVerifikasi} icon={Clock3} tone="nodata" />
         </section>
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {isLibur && (
-            <div className="rounded-xl border border-status-nodata-border bg-status-nodata-soft p-4 text-sm text-secondary-foreground">
-              <div className="flex items-center gap-2 font-semibold text-foreground">
-                <AlertTriangle className="h-4 w-4 text-status-nodata-text" /> Mode ONLINE / LIBUR aktif
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3.5 text-sm text-secondary-foreground">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-amber-200">
+                <AlertTriangle className="h-4 w-4 text-amber-400" /> Mode online/libur aktif
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Tombol scan barcode/check-in dinonaktifkan oleh mode pembelajaran. Panel GPS tetap bisa di-refresh untuk membaca koordinat (audit).
+              <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                Scan barcode dinonaktifkan oleh mode pembelajaran. Panel GPS tetap bisa diperbarui untuk audit koordinat.
               </p>
             </div>
           )}
@@ -294,19 +294,21 @@ export function GuruScanClient({
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="scanner-frame relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#05080F]">
+              <div className="scanner-frame relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-[#04060A]">
                 <div id="qr-reader" className="relative z-[1] w-full" />
                 {!cameraActive && (
-                  <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-200">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/30">
+                  <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-3 p-6 text-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
                       <ScanLine className="h-7 w-7" />
                     </div>
-                    <p className="text-sm font-medium">Arahkan kamera ke kartu siswa</p>
-                    <p className="text-xs text-slate-400">
-                      {isLibur
-                        ? "Kamera nonaktif saat mode ONLINE / LIBUR."
-                        : "Tekan tombol Nonaktif/Aktif di pojok kanan atas untuk menyalakan kamera belakang."}
-                    </p>
+                    <div>
+                      <p className="text-sm font-medium tracking-tight text-foreground">Arahkan kamera ke kartu siswa</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {isLibur
+                          ? "Kamera nonaktif saat mode ONLINE / LIBUR."
+                          : "Nyalakan kamera untuk memindai QR/barcode."}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -332,9 +334,9 @@ export function GuruScanClient({
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
                     disabled={isLibur || submitting}
-                    className="font-mono bg-[#162033] border-white/10 text-foreground placeholder:text-muted-foreground"
+                    className="font-mono"
                   />
-                  <Button type="submit" disabled={isLibur || submitting || !manualCode.trim()} className="bg-[#2563EB] hover:bg-[#1d4ed8] text-white">
+                  <Button type="submit" disabled={isLibur || submitting || !manualCode.trim()}>
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
                     Catat
                   </Button>
@@ -385,11 +387,11 @@ export function GuruScanClient({
                 </p>
               )}
               <Button
-                className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white border-0"
+                className="w-full bg-emerald-600 text-white hover:bg-emerald-500 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.7)] border border-emerald-400/20"
                 onClick={selfCheckIn}
                 disabled={isLibur || submitting || gps.latitude === null}
               >
-                <CheckCircle2 className="h-4 w-4" /> Check-in Guru Sekarang
+                <CheckCircle2 className="h-4 w-4" /> Check-in guru sekarang
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">
                 Validasi Haversine dihitung ulang di server berdasarkan koordinat & radius sekolah.

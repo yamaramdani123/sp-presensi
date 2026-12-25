@@ -58,6 +58,7 @@ export function AppShell({
   subtitle,
   activePath,
   userName,
+  userEmail,
   children,
 }: {
   role: Role;
@@ -65,6 +66,7 @@ export function AppShell({
   subtitle?: string;
   activePath?: string;
   userName?: string;
+  userEmail?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || activePath || "";
@@ -72,6 +74,7 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [loggingOut, setLoggingOut] = React.useState(false);
   const items = NAV[role] ?? [];
+  const displayName = userName?.trim() || userEmail?.trim() || "Pengguna";
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -132,7 +135,7 @@ export function AppShell({
           <UserCircle className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-foreground">{userName || "Pengguna"}</p>
+          <p className="truncate text-xs font-semibold text-foreground">{displayName}</p>
           <p className="truncate text-[11px] text-muted-foreground">{ROLE_LABEL[role]}</p>
         </div>
       </div>
@@ -204,7 +207,7 @@ export function AppShell({
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-soft text-primary">
                 <UserCircle className="h-4 w-4" />
               </span>
-              <span className="max-w-32 truncate text-xs font-medium text-foreground">{userName || "Pengguna"}</span>
+              <span className="max-w-32 truncate text-xs font-medium text-foreground">{displayName}</span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
           </div>

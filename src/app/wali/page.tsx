@@ -34,12 +34,36 @@ export default async function WaliPage() {
   const studentIds = new Set(kids.map((k) => k.id));
   const filteredRecent = (recent ?? []).filter((r) => r.student_id && studentIds.has(r.student_id));
 
+  let initialNotes: Array<{
+    id: string;
+    session_date: string;
+    note_type: "IZIN" | "SAKIT" | "INFO";
+    message: string;
+    status: "PENDING" | "DIBACA" | "DITINDAK";
+    created_at: string;
+    student_id: string;
+  }> = [];
+
+  const firstKidId = kids[0]?.id;
+  if (firstKidId) {
+    const { data: notes } = await supabase
+      .from("guardian_notes")
+      .select("id, session_date, note_type, message, status, created_at, student_id")
+      .eq("guardian_id", user.id)
+      .eq("student_id", firstKidId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    initialNotes = (notes ?? []) as typeof initialNotes;
+  }
+
   return (
     <WaliClient
       role={profile.role}
       userName={profile.full_name}
+      userEmail={user.email ?? undefined}
       kids={kids}
       recent={filteredRecent as Attendance[]}
+      initialNotes={initialNotes}
     />
   );
 }

@@ -16,6 +16,8 @@ import {
   AlertTriangle,
   CalendarCheck2,
   Percent,
+  Clock3,
+  RefreshCw,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
@@ -30,11 +32,23 @@ import { RecapCharts, type RecapTotals, type TrendPoint } from "@/components/rec
 import { toISODateLocal } from "@/lib/utils";
 import type { Attendance, Role } from "@/lib/types";
 
+type GuardianNote = {
+  id: string;
+  session_date: string;
+  note_type: "IZIN" | "SAKIT" | "INFO";
+  message: string;
+  status: "PENDING" | "DIBACA" | "DITINDAK";
+  created_at: string;
+  student_id: string;
+};
+
 type Props = {
   role: Role;
   userName: string;
+  userEmail?: string;
   kids: Array<{ id: string; full_name: string; class_id: string; classes: { name: string } | null }>;
   recent: Attendance[];
+  initialNotes: GuardianNote[];
 };
 
 const NOTE_TYPES = [
@@ -43,13 +57,73 @@ const NOTE_TYPES = [
   { value: "INFO", label: "Info", icon: Info },
 ] as const;
 
-export function WaliClient({ role, userName, kids, recent }: Props) {
+function noteTypeLabel(v: GuardianNote["note_type"]) {
+  if (v === "IZIN") return "Izin";
+  if (v === "SAKIT") return "Sakit";
+  return "Info";
+}
+
+function noteStatusLabel(v: GuardianNote["status"]) {
+  if (v === "DITINDAK") return "Sudah ditindaklanjuti";
+  if (v === "DIBACA") return "Sudah dibaca";
+  return "Menunggu verifikasi";
+}
+
+function noteStatusClass(v: GuardianNote["status"]) {
+  if (v === "DITINDAK") return "bg-status-hadir-soft text-status-hadir-text border-status-hadir/30";
+  if (v === "DIBACA") return "bg-primary-soft text-primary border-primary/20";
+  return "bg-status-izin-soft text-status-izin-text border-status-izin/30";
+}
+
+function noteTypeClass(v: GuardianNote["note_type"]) {
+  if (v === "SAKIT") return "bg-status-sakit-soft text-status-sakit-text border-status-sakit/30";
+  if (v === "IZIN") return "bg-status-izin-soft text-status-izin-text border-status-izin/30";
+  return "bg-primary-soft text-primary border-primary/20";
+}
+
+function formatDateTimeID(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+export function WaliClient({ role, userName, userEmail, kids, recent, initialNotes }: Props) {
   const [studentId, setStudentId] = React.useState(kids[0]?.id ?? "");
   const [noteType, setNoteType] = React.useState<"IZIN" | "SAKIT" | "INFO">("IZIN");
   const [message, setMessage] = React.useState("");
   const [sending, setSending] = React.useState(false);
+  const [notes, setNotes] = React.useState<GuardianNote[]>(initialNotes);
+  const [loadingNotes, setLoadingNotes] = React.useState(false);
   const [recap, setRecap] = React.useState<{ totals: RecapTotals; trend: TrendPoint[] } | null>(null);
   const [recapError, setRecapError] = React.useState(false);
+
+  const loadNotes = React.useCallback(async (sid: string) => {
+    if (!sid) {
+      setNotes([]);
+      return;
+    }
+    setLoadingNotes(true);
+    try {
+      const res = await fetch(`/api/wali/notes?student_id=${encodeURIComponent(sid)}`, { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || "Gagal memuat riwayat catatan");
+      }
+      setNotes(Array.isArray(data.notes) ? (data.notes as GuardianNote[]) : []);
+    } catch (err) {
+      // Keep existing notes visible; show explicit error.
+      toast.error(err instanceof Error ? err.message : "Gagal memuat riwayat catatan");
+    } finally {
+      setLoadingNotes(false);
+    }
+  }, []);
 
   React.useEffect(() => {
     if (!studentId) return;
@@ -69,21 +143,39 @@ export function WaliClient({ role, userName, kids, recent }: Props) {
     return () => { active = false; };
   }, [studentId]);
 
+  React.useEffect(() => {
+    // Load notes for the selected student (including first mount / student change).
+    void loadNotes(studentId);
+  }, [studentId, loadNotes]);
+
   async function sendNote(e: React.FormEvent) {
     e.preventDefault();
-    if (!studentId || !message.trim()) return;
+    if (!studentId || !message.trim() || sending) return;
     setSending(true);
     try {
-      const supabase = (await import("@/lib/supabase/client")).createClient();
-      const { error } = await supabase.from("guardian_notes").insert({
-        guardian_id: (await supabase.auth.getUser()).data.user?.id,
-        student_id: studentId,
-        session_date: toISODateLocal(),
-        note_type: noteType,
-        message: message.trim(),
+      const res = await fetch("/api/wali/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          student_id: studentId,
+          note_type: noteType,
+          message: message.trim(),
+          session_date: toISODateLocal(),
+        }),
       });
-      if (error) throw error;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || "Gagal mengirim catatan");
+      }
+
+      const saved = data.note as GuardianNote | undefined;
       setMessage("");
+      if (saved && saved.student_id === studentId) {
+        setNotes((prev) => [saved, ...prev.filter((n) => n.id !== saved.id)]);
+      } else {
+        // Fallback: refresh from server source of truth
+        await loadNotes(studentId);
+      }
       toast.success("Catatan izin/sakit berhasil dikirim ke pihak sekolah");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal mengirim catatan");
@@ -97,9 +189,8 @@ export function WaliClient({ role, userName, kids, recent }: Props) {
   const pct = recap ? Math.round((recap.totals.hadir / Math.max(recap.totals.total, 1)) * 1000) / 10 : 0;
 
   return (
-    <AppShell role={role} title="Dashboard Wali Murid" subtitle={`Halo, ${userName} · Pantau kehadiran anak`} activePath="/wali">
+    <AppShell role={role} title="Dashboard Wali Murid" subtitle={`Halo, ${userName?.trim() || userEmail?.trim() || "Wali Murid"} · Pantau kehadiran anak`} activePath="/wali" userName={userName} userEmail={userEmail}>
       <div className="space-y-5">
-        {/* Ringkasan anak & pemilih */}
         <div className="rounded-xl bg-primary p-5 text-white soft-shadow sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="min-w-0">
@@ -195,11 +286,12 @@ export function WaliClient({ role, userName, kids, recent }: Props) {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="guardian-note">Keterangan</Label>
-                      <Input id="guardian-note" placeholder="Tuliskan alasan / keterangan..." value={message} onChange={(e) => setMessage(e.target.value)} required />
+                      <Input id="guardian-note" placeholder="Tuliskan alasan / keterangan..." value={message} onChange={(e) => setMessage(e.target.value)} required maxLength={500} />
+                      <p className="text-[11px] text-muted-foreground">Maks. 500 karakter. Catatan dikirim untuk tanggal {toISODateLocal()}.</p>
                     </div>
-                    <Button type="submit" disabled={sending || !message.trim()}>
+                    <Button type="submit" disabled={sending || !message.trim() || !studentId}>
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                      Kirim Catatan
+                      {sending ? "Mengirim..." : "Kirim Catatan"}
                     </Button>
                   </form>
                 </CardContent>
@@ -238,6 +330,50 @@ export function WaliClient({ role, userName, kids, recent }: Props) {
               </Card>
             </div>
 
+            <Card>
+              <CardHeader>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2"><Clock3 className="h-4 w-4 text-primary" /> Riwayat Catatan Izin / Sakit</CardTitle>
+                    <CardDescription>Catatan yang sudah Anda kirim untuk {selected?.full_name ?? "anak terpilih"}</CardDescription>
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void loadNotes(studentId)} disabled={loadingNotes || !studentId}>
+                    {loadingNotes ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                    Muat Ulang
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {loadingNotes && notes.length === 0 ? (
+                  <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" /> Memuat riwayat catatan...
+                  </div>
+                ) : notes.length === 0 ? (
+                  <EmptyState title="Belum ada catatan terkirim" description="Catatan izin/sakit/info yang Anda kirim akan muncul di sini beserta status verifikasinya." />
+                ) : (
+                  <div className="space-y-2.5">
+                    {notes.map((n) => (
+                      <div key={n.id} className="rounded-lg border border-border bg-card p-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${noteTypeClass(n.note_type)}`}>
+                              {noteTypeLabel(n.note_type)}
+                            </span>
+                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${noteStatusClass(n.status)}`}>
+                              {noteStatusLabel(n.status)}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-muted-foreground">{formatDateTimeID(n.created_at)}</span>
+                        </div>
+                        <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words">{n.message}</p>
+                        <p className="mt-1.5 text-[11px] text-muted-foreground">Tanggal pengajuan: {n.session_date}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {recap && (
               <RecapCharts
                 totals={recap.totals}
@@ -254,7 +390,7 @@ export function WaliClient({ role, userName, kids, recent }: Props) {
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" /> Riwayat Terbaru</CardTitle>
+                <CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" /> Riwayat Presensi Terbaru</CardTitle>
                 <CardDescription>10 catatan presensi terakhir</CardDescription>
               </CardHeader>
               <CardContent>

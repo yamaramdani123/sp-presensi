@@ -12,7 +12,7 @@ export default async function GuruRekapPage() {
   if (profile.role === "guru") classList = classList.filter((c) => (c.class_teachers ?? []).some((t) => t.teacher_id === user.id) || c.homeroom_teacher_id === user.id);
 
   return (
-    <AppShell role={profile.role} title="Rekap Presensi Kelas" subtitle="Ringkasan harian, mingguan, bulanan, tahunan + export" activePath="/guru/rekap">
+    <AppShell role={profile.role} title="Rekap Presensi Kelas" subtitle="Ringkasan harian, mingguan, bulanan, tahunan + export" activePath="/guru/rekap" userName={profile.full_name} userEmail={user.email ?? undefined}>
       <RecapClient classes={classList} initialClassId={classList[0]?.id} title="Rekap Kelas" />
     </AppShell>
   );

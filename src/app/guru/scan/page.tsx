@@ -64,6 +64,7 @@ export default async function GuruScanPage() {
     <GuruScanClient
       role={profile.role}
       userName={profile.full_name}
+      userEmail={user.email ?? undefined}
       className={myClasses.map((c) => c.name).join(", ")}
       summary={summary}
       settings={(settings as SchoolSettings | null) ?? {

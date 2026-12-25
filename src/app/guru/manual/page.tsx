@@ -50,6 +50,7 @@ export default async function GuruManualPage() {
     <GuruManualClient
       role={profile.role}
       userName={profile.full_name}
+      userEmail={user.email ?? undefined}
       classes={classList}
       students={studentList}
       initialClassId={initialClassId}

@@ -26,6 +26,7 @@ type Row = Student & { attendance?: AttendanceStatus; notes?: string };
 export function GuruManualClient({
   role,
   userName,
+  userEmail,
   classes,
   students,
   initialClassId,
@@ -35,6 +36,7 @@ export function GuruManualClient({
 }: {
   role: Role;
   userName: string;
+  userEmail?: string;
   classes: ClassRow[];
   students: Student[];
   initialClassId: string | null;
@@ -147,7 +149,7 @@ export function GuruManualClient({
   }, {} as Record<string, number>);
 
   return (
-    <AppShell role={role} title="Input Presensi Manual" subtitle={`${userName} · Toggle cepat H / S / I / A`} activePath="/guru/manual">
+    <AppShell role={role} title="Input Presensi Manual" subtitle={`${userName} · Toggle cepat H / S / I / A`} activePath="/guru/manual" userName={userName} userEmail={userEmail}>
       <div className="space-y-4">
         {learningMode === "ONLINE_ATAU_LIBUR" && (
           <div className="flex items-start gap-2 rounded-xl border border-status-nodata-border bg-status-nodata-soft p-4 text-sm text-secondary-foreground">

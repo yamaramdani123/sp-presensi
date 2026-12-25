@@ -15,7 +15,7 @@ export type PendingWali = {
 };
 
 export default async function AdminPengaturanPage() {
-  const { supabase, profile } = await requireProfile(["admin"]);
+  const { supabase, profile, user } = await requireProfile(["admin"]);
   const [{ data: settings }, { data: classes }, { data: students }, { data: profiles }, { data: pending }, { data: sessions }] =
     await Promise.all([
       supabase.from("school_settings").select("*").eq("id", 1).single(),
@@ -67,6 +67,7 @@ export default async function AdminPengaturanPage() {
     <AdminSettingsClient
       role={profile.role}
       userName={profile.full_name}
+      userEmail={user.email ?? undefined}
       pendingWali={pendingWali}
       settings={(settings as SchoolSettings | null) ?? {
         id: 1,

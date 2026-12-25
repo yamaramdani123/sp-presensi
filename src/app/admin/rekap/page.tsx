@@ -10,7 +10,7 @@ import { toISODateLocal } from "@/lib/utils";
 import type { ClassRow } from "@/lib/types";
 
 export default async function AdminRekapPage() {
-  const { supabase, profile } = await requireProfile(["admin"]);
+  const { supabase, profile, user } = await requireProfile(["admin"]);
   const today = toISODateLocal();
   const [classesRes, studentsRes, teachersRes, todayRes] = await Promise.all([
     supabase.from("classes").select("*").order("name"),
@@ -21,7 +21,7 @@ export default async function AdminRekapPage() {
   const classes = (classesRes.data ?? []) as ClassRow[];
 
   return (
-    <AppShell role={profile.role} title="Dashboard Admin" subtitle="Ringkasan sekolah dan rekap presensi seluruh kelas · SDN Pasawahan 1" activePath="/admin/rekap">
+    <AppShell role={profile.role} title="Dashboard Admin" subtitle="Ringkasan sekolah dan rekap presensi seluruh kelas · SDN Pasawahan 1" activePath="/admin/rekap" userName={profile.full_name} userEmail={user.email ?? undefined}>
       <div className="space-y-6">
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard label="Total Kelas" value={classes.filter((c) => c.is_active !== false).length} hint="Kelas aktif tahun berjalan" icon={School} tone="primary" />

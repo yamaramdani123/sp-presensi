@@ -34,6 +34,7 @@ export type GuruTodaySummary = {
 export function GuruScanClient({
   role,
   userName,
+  userEmail,
   className,
   summary,
   settings,
@@ -42,6 +43,7 @@ export function GuruScanClient({
 }: {
   role: Role;
   userName: string;
+  userEmail?: string;
   className?: string;
   summary?: GuruTodaySummary;
   settings: SchoolSettings;
@@ -245,7 +247,7 @@ export function GuruScanClient({
   }
 
   return (
-    <AppShell role={role} title="Dashboard Guru" subtitle={`Halo, ${userName}${className ? ` · Kelas ${className}` : ""} · Scan QR & presensi kelas`} activePath="/guru/scan">
+    <AppShell role={role} title="Dashboard Guru" subtitle={`Halo, ${userName}${className ? ` · Kelas ${className}` : ""} · Scan QR & presensi kelas`} activePath="/guru/scan" userName={userName} userEmail={userEmail}>
       <div className="space-y-5">
       {summary && (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,18 @@ type Notif = {
   target_url: string | null;
   is_read: boolean;
   created_at: string;
+};
+
+type PendingNote = {
+  id: string;
+  session_date: string;
+  note_type: "IZIN" | "SAKIT" | "INFO";
+  message: string;
+  status: "PENDING" | "DIBACA" | "DITINDAK";
+  created_at: string;
+  student_name: string;
+  class_name: string;
+  guardian_name: string;
 };
 
 type Summary = {
@@ -34,23 +46,58 @@ const EMPTY: Summary = {
   pendingTotal: 0,
 };
 
+function noteTypeLabel(t: PendingNote["note_type"]) {
+  if (t === "IZIN") return "Izin";
+  if (t === "SAKIT") return "Sakit";
+  return "Info";
+}
+function noteTypeClass(t: PendingNote["note_type"]) {
+  if (t === "SAKIT") return "bg-status-sakit-soft text-status-sakit-text border-status-sakit/30";
+  if (t === "IZIN") return "bg-status-izin-soft text-status-izin-text border-status-izin/30";
+  return "bg-primary-soft text-primary border-primary/20";
+}
+function fmt(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+}
+
 export function AdminNotifications() {
   const [open, setOpen] = React.useState(false);
   const [summary, setSummary] = React.useState<Summary>(EMPTY);
+  const [pendingNotes, setPendingNotes] = React.useState<PendingNote[]>([]);
+  const [loading, setLoading] = React.useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const knownIds = React.useRef<Set<number>>(new Set());
+  const knownNoteIds = React.useRef<Set<string>>(new Set());
   const initialized = React.useRef(false);
+  const notesInitialized = React.useRef(false);
 
   const refresh = React.useCallback(async (opts?: { silent?: boolean; toastNew?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     try {
-      const res = await fetch("/api/admin/notifications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "list" }),
-      });
-      const data = (await res.json()) as Partial<Summary> & { error?: string };
-      if (!res.ok) throw new Error(data.error || "Gagal memuat notifikasi");
+      const [notifRes, notesRes] = await Promise.all([
+        fetch("/api/admin/notifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "list" }),
+        }),
+        fetch("/api/guardian-notes/pending", { cache: "no-store" }),
+      ]);
+
+      const data = (await notifRes.json().catch(() => ({}))) as Partial<Summary> & { error?: string };
+      if (!notifRes.ok) {
+        console.error("[admin-notifications] gagal memuat notifikasi:", data.error || notifRes.statusText);
+        throw new Error(data.error || "Gagal memuat notifikasi");
+      }
+
+      const notesData = (await notesRes.json().catch(() => ({}))) as { ok?: boolean; notes?: PendingNote[]; error?: string };
+      if (!notesRes.ok || !notesData?.ok) {
+        console.error("[admin-notifications] gagal memuat guardian_notes pending:", notesData?.error || notesRes.statusText);
+      }
+      const nextNotes = Array.isArray(notesData?.notes) ? (notesData.notes as PendingNote[]) : [];
+
       const next: Summary = {
         notifications: (data.notifications ?? []) as Notif[],
         unreadCount: Number(data.unreadCount ?? 0),
@@ -58,6 +105,7 @@ export function AdminNotifications() {
         pendingAttendanceCount: Number(data.pendingAttendanceCount ?? 0),
         pendingTotal: Number(data.pendingTotal ?? 0),
       };
+
       // Toast for genuinely new wali_baru notifications (not on first load).
       if (opts?.toastNew && initialized.current) {
         for (const n of next.notifications) {
@@ -71,16 +119,31 @@ export function AdminNotifications() {
           }
         }
       }
-      next.notifications.forEach((n) => knownIds.current.add(n.id));
-      initialized.current = true;
-      setSummary(next);
+      // Toast for newly arrived guardian notes (after initial load).
+      if (opts?.toastNew && notesInitialized.current) {
+        for (const n of nextNotes) {
+          if (!knownNoteIds.current.has(n.id)) {
+            toast.info(`Catatan ${noteTypeLabel(n.note_type)} baru dari wali ${n.student_name}.`);
+          }
+        }
+      }
 
-      // Expose counts for sidebar badges.
+      next.notifications.forEach((n) => knownIds.current.add(n.id));
+      nextNotes.forEach((n) => knownNoteIds.current.add(n.id));
+      initialized.current = true;
+      notesInitialized.current = true;
+      setSummary(next);
+      setPendingNotes(nextNotes);
+
+      // Combined badge total: admin notifications/pending items + pending guardian notes.
+      const combinedTotal = next.pendingTotal + next.unreadCount + nextNotes.length;
       window.dispatchEvent(new CustomEvent("admin:pending-counts", {
-        detail: { pendingTotal: next.pendingTotal, pendingWaliCount: next.pendingWaliCount, pendingAttendanceCount: next.pendingAttendanceCount },
+        detail: { pendingTotal: combinedTotal, pendingWaliCount: next.pendingWaliCount, pendingAttendanceCount: next.pendingAttendanceCount, pendingNotesCount: nextNotes.length },
       }));
     } catch (e) {
-      if (!opts?.silent) console.error(e);
+      console.error("[admin-notifications] refresh error:", e);
+    } finally {
+      if (!opts?.silent) setLoading(false);
     }
   }, [router]);
 
@@ -95,7 +158,7 @@ export function AdminNotifications() {
   React.useEffect(() => {
     const supabase = createClient();
     const channel = supabase
-      .channel("admin-notifications")
+      .channel("admin-notifications-combined")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_notifications" }, () => {
         void refresh({ silent: true, toastNew: true });
       })
@@ -108,26 +171,41 @@ export function AdminNotifications() {
       .on("postgres_changes", { event: "*", schema: "public", table: "attendances" }, () => {
         void refresh({ silent: true });
       })
-      .subscribe();
+      .on("postgres_changes", { event: "*", schema: "public", table: "guardian_notes" }, () => {
+        void refresh({ silent: true, toastNew: true });
+      })
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.error("[admin-notifications] realtime subscription status:", status);
+        }
+      });
     return () => { void supabase.removeChannel(channel); };
   }, [refresh]);
 
   async function markRead(id?: number) {
-    await fetch("/api/admin/notifications", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "mark_read", id }),
-    });
+    try {
+      const res = await fetch("/api/admin/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_read", id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) console.error("[admin-notifications] mark_read failed:", data?.error || res.statusText);
+    } catch (err) {
+      console.error("[admin-notifications] mark_read error:", err);
+    }
     await refresh({ silent: true });
   }
 
-  const badgeCount = summary.unreadCount || summary.pendingTotal;
+  // Single badge: unread admin notifications + pending wali/attendance + pending guardian notes.
+  const badgeCount = summary.unreadCount + summary.pendingWaliCount + summary.pendingAttendanceCount + pendingNotes.length;
+  const hasAny = summary.notifications.length > 0 || pendingNotes.length > 0;
 
   return (
     <div className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => { setOpen((v) => !v); if (!open) void refresh({ silent: true }); }}
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Notifikasi admin"
         title="Notifikasi"
@@ -143,48 +221,97 @@ export function AdminNotifications() {
       {open && (
         <>
           <button type="button" className="fixed inset-0 z-30 cursor-default" aria-label="Tutup notifikasi" onClick={() => setOpen(false)} />
-          <div className="soft-shadow absolute right-0 z-40 mt-2 w-[min(350px,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3">
+          <div className="soft-shadow absolute right-0 z-40 mt-2 w-[min(380px,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3">
             <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2.5">
               <div>
                 <p className="text-sm font-semibold">Notifikasi Admin</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {summary.pendingWaliCount} wali pending · {summary.pendingAttendanceCount} presensi perlu verifikasi
+                  {pendingNotes.length} catatan wali pending · {summary.pendingWaliCount} wali pending · {summary.pendingAttendanceCount} presensi perlu verifikasi
                 </p>
               </div>
-              {summary.unreadCount > 0 && (
-                <Button size="sm" variant="ghost" className="h-8 px-2 text-xs text-primary" onClick={() => void markRead()}>
-                  <CheckCheck className="h-3.5 w-3.5" /> Tandai dibaca
-                </Button>
-              )}
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={() => void refresh()} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-primary hover:bg-primary-soft" disabled={loading} title="Muat ulang">
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                </button>
+                {summary.unreadCount > 0 && (
+                  <Button size="sm" variant="ghost" className="h-8 px-2 text-xs text-primary" onClick={() => void markRead()}>
+                    <CheckCheck className="h-3.5 w-3.5" /> Tandai dibaca
+                  </Button>
+                )}
+              </div>
             </div>
 
-            <div className="max-h-80 space-y-2 overflow-auto pr-1">
-              {summary.notifications.length === 0 ? (
-                <p className="py-6 text-center text-xs text-muted-foreground">Belum ada notifikasi baru.</p>
-              ) : (
-                summary.notifications.map((n) => (
-                  <div key={n.id} className={`rounded-lg border px-3 py-2 ${n.is_read ? "border-border bg-background" : "border-primary-border bg-primary-soft"}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-medium leading-snug text-foreground">{n.message || n.title}</p>
-                      {!n.is_read && <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-muted-foreground">{new Date(n.created_at).toLocaleString("id-ID")}</span>
-                      <div className="flex items-center gap-2">
-                        {!n.is_read && (
-                          <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => void markRead(n.id)}>
-                            Dibaca
-                          </button>
-                        )}
-                        {n.target_url && (
-                          <Link href={n.target_url} className="text-[10px] font-semibold text-primary hover:underline" onClick={() => setOpen(false)}>
-                            Buka
-                          </Link>
-                        )}
+            <div className="max-h-96 space-y-3 overflow-auto pr-1">
+              {/* Section: Guardian notes pending */}
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Catatan Wali Murid (PENDING)</p>
+                  <span className="rounded-full bg-status-izin-soft px-2 py-0.5 text-[10px] font-semibold text-status-izin-text">{pendingNotes.length}</span>
+                </div>
+                {pendingNotes.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-border px-3 py-2 text-center text-[11px] text-muted-foreground">Tidak ada catatan wali pending.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {pendingNotes.map((n) => (
+                      <div key={n.id} className="rounded-lg border border-border bg-background px-3 py-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-foreground">{n.student_name} <span className="font-normal text-muted-foreground">· Kelas {n.class_name}</span></p>
+                            <p className="text-[10px] text-muted-foreground">Dari: {n.guardian_name} · {fmt(n.created_at)}</p>
+                          </div>
+                          <span className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${noteTypeClass(n.note_type)}`}>{noteTypeLabel(n.note_type)}</span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-foreground whitespace-pre-wrap break-words">{n.message}</p>
+                        <p className="mt-1 text-[10px] text-muted-foreground">Tanggal: {n.session_date} · Status: PENDING</p>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                ))
+                )}
+              </div>
+
+              {/* Section: Admin notifications / attendance verification */}
+              <div className="border-t border-border pt-2">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Presensi Perlu Verifikasi</p>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{summary.pendingAttendanceCount + summary.notifications.length}</span>
+                </div>
+                {summary.notifications.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-border px-3 py-2 text-center text-[11px] text-muted-foreground">
+                    {summary.pendingAttendanceCount > 0 || summary.pendingWaliCount > 0
+                      ? `Ada ${summary.pendingWaliCount} wali pending dan ${summary.pendingAttendanceCount} presensi perlu verifikasi. Buka Pengaturan untuk menindaklanjuti.`
+                      : "Belum ada notifikasi admin baru."}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {summary.notifications.map((n) => (
+                      <div key={n.id} className={`rounded-lg border px-3 py-2 ${n.is_read ? "border-border bg-background" : "border-primary-border bg-primary-soft"}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs font-medium leading-snug text-foreground">{n.message || n.title}</p>
+                          {!n.is_read && <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                        </div>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="text-[10px] text-muted-foreground">{new Date(n.created_at).toLocaleString("id-ID")}</span>
+                          <div className="flex items-center gap-2">
+                            {!n.is_read && (
+                              <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => void markRead(n.id)}>
+                                Dibaca
+                              </button>
+                            )}
+                            {n.target_url && (
+                              <Link href={n.target_url} className="text-[10px] font-semibold text-primary hover:underline" onClick={() => setOpen(false)}>
+                                Buka
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {!hasAny && summary.pendingAttendanceCount === 0 && summary.pendingWaliCount === 0 && (
+                <p className="py-2 text-center text-xs text-muted-foreground">Belum ada notifikasi baru.</p>
               )}
             </div>
           </div>

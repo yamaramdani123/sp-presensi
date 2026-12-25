@@ -37,6 +37,7 @@ import type { PendingWali } from "./page";
 type Props = {
   role: Profile["role"];
   userName: string;
+  userEmail?: string;
   settings: SchoolSettings;
   classes: ClassRow[];
   students: Student[];
@@ -317,7 +318,7 @@ export function AdminSettingsClient(props: Props) {
   const cardStudents = studentList.filter((s) => s.class_id === cardClass);
 
   return (
-    <AppShell role={props.role} title="Pengaturan & Master Data" subtitle={`${props.settings.school_name} · ${props.userName}`} activePath="/admin/pengaturan">
+    <AppShell role={props.role} title="Pengaturan & Master Data" subtitle={`${props.settings.school_name} · ${props.userName}`} activePath="/admin/pengaturan" userName={props.userName} userEmail={props.userEmail}>
       <div className="mb-4 flex flex-wrap gap-2">
         {TABS.map((t) => {
           const Icon = t.icon;

@@ -22,7 +22,7 @@ export default async function GuruKalenderPage() {
   }
 
   return (
-    <AppShell role={profile.role} title="Kalender Presensi Kelas" subtitle="Pantau kehadiran per tanggal, klik untuk detail" activePath="/guru/kalender">
+    <AppShell role={profile.role} title="Kalender Presensi Kelas" subtitle="Pantau kehadiran per tanggal, klik untuk detail" activePath="/guru/kalender" userName={profile.full_name} userEmail={user.email ?? undefined}>
       <AttendanceCalendar
         classId={classId}
         showAllClasses={profile.role === "admin"}
